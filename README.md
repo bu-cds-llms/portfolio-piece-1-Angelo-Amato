@@ -1,82 +1,70 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/brKTKdOU)
-# Portfolio Piece Assignment
+# Solving NYT Connections with Word2Vec Embeddings and Constrained K-Means Clustering
 
-This repository is a template for your portfolio piece. You'll build on your weekly labs to create a polished, well-documented project that demonstrates your understanding of the concepts we've covered.
+### Angelo Amato
 
-## What You're Building
+## Overview
 
-Your portfolio piece could be a Jupyter notebook (or set of notebooks), or another reporting format (PDF with embedded images, etc.) that:
-- Demonstrates understanding of course concepts
-- Includes working, well-documented code (in notebooks or imported scripts)
-- Analyzes results critically
-- Tells a clear story from problem/question to approach to results and insights
+This project investigates whether static word embeddings (Word2Vec) combined with constrained K-Means clustering can "play" the New York Times *Connections* puzzle, a game where 16 words must be sorted into 4 groups of 4 based on a hidden connection. The goal is to explore the strengths and limitations of purely semantic similarity as a strategy for a puzzle that is intentionally designed to exploit misdirection and non-semantic relationships.
 
-If you'd like, this can become part of your professional portfolio, so treat it as work you'd be proud to show a potential employer or collaborator.
+## Methods
 
-## Grading
+- **Word2Vec (Google News 300d):** Each puzzle word is embedded into a 300-dimensional vector using Google's pretrained Word2Vec model, which captures semantic similarity based on word co-occurrence in a large news corpus.
+- **K-Means Clustering (k=4):** Standard K-Means is used to identify 4 cluster centers in the embedding space.
+- **Hungarian Algorithm (Constrained Assignment):** Since Connections requires exactly 4 words per group, we replace K-Means' free assignment step with the Hungarian algorithm — a combinatorial optimization method that finds the minimum-cost one-to-one assignment, enforcing equal group sizes by replicating each cluster center 4 times in a 16×16 cost matrix.
+- **Evaluation:** Each predicted grouping is compared against the true solution. A group is scored as correct only if all 4 words exactly match a true category.
 
-Your work will be evaluated on:
-- **Conceptual Understanding** (5 pts): Do you explain *why* you chose specific methods? Do you connect to course material?
-- **Technical Implementation** (5 pts): Does your code run without errors? Do all components work correctly?
-- **Code Quality & Documentation** (5 pts): Is your notebook/code clear and well-organized? Does it tell a story?
-- **Critical Analysis** (5 pts): Do you interpret results thoughtfully? Discuss limitations and tradeoffs?
-- **Peer Reviews** (5 pts): Did you provide constructive feedback on two classmates' projects?
+## Key Results
 
-See the full [rubric](https://lauren897.github.io/cds593-private/rubrics.html#portfolio-piece-rubric) for details.
+- The model performed very poorly overall, with 670 of the 716 games checked being completely incorrect. In 38 of the games the solver only guessed one group correctly. In the entire dataset, only one game was solved correctly.
+- While accuracies are very low across all difficulty levels, they do trend downwards as difficulty increases (from ~2.7% on the easiest category to ~1% on the hardest), which is consistent with the model performing worse on trickier categories.
+- The solver had slightly higher accuracy in the first few months of the dataset, with a gradual decline over time. While this aligns with a personal intuition that puzzles have become more abstract, the overall accuracies are too low to draw definitive conclusions.
+- These results demonstrate that static semantic embeddings are fundamentally misaligned with how Connections puzzles are constructed — groups are often based on non-semantic relationships (shared prefixes, wordplay, cultural references, polysemy) and are adversarially designed with semantic red herrings, which is exactly the type of trap that Word2Vec-based clustering falls into.
 
-## Suggested Repository Structure
+## How to Run
 
-You're free to organize this however makes sense for your project, but here's a structure that works well:
+1. **Clone the repository:**
+
+2. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Download the Word2Vec model (first time only, ~1.7 GB):**
+   ```bash
+   python -c "import gensim.downloader as api; api.load('word2vec-google-news-300')"
+   ```
+
+4. **Ensure the dataset is in place:**
+   - Place `Connections_Data.csv` in the `data/` folder.
+   - Data can also be found at this [link](https://www.kaggle.com/datasets/eric27n/the-new-york-times-connections?resource=download) on Kaggle.
+
+5. **Run the notebook:**
+   ```bash
+   cd notebooks
+   jupyter notebook main_analysis.ipynb
+   ```
+
+## Project Structure
 
 ```
-your-portfolio-piece/
-├── README.md (this file - update it with your project details)
-├── requirements.txt or equivalent
+├── data/
+│   └── Connections_Data.csv       # NYT Connections puzzle dataset
+├── src/
+│   ├── game.py                    # Game and Category data classes, CSV loader
+│   └── solver.py                  # Word2Vec solver with constrained K-Means
 ├── notebooks/
-│   └── main_analysis.ipynb (or multiple notebooks)
-├── src/ (optional - if you refactor code into modules)
-├── data/ (see note below about data)
-├── outputs/ (figures, saved models, etc.)
+│   └── main_analysis.ipynb        # Full analysis notebook
+├── outputs/                       # Saved plots and figures
+├── requirements.txt
+└── README.md
 ```
 
-**About data**: If your dataset is small (<10 MB), you can include it in the repo. For larger datasets, put instructions in your README for how to download/access it, and add data files to `.gitignore`.
+## Requirements
 
-## Writing a Good README
-
-Once you've completed your project, update this README to include:
-
-1. **Project Title** - make it descriptive
-2. **Overview** - 2-3 sentences: what problem are you solving and why?
-3. **Methods** - what approaches did you use? Why these choices?
-4. **Key Results** - what did you find? (keep it brief, details go in the notebook)
-5. **How to Run** - step-by-step instructions so someone can reproduce your work
-6. **Requirements** - what packages/versions are needed?
-
-Your README should make it easy for someone to understand what you did and run your code.
-
-## Peer Review Process
-
-You'll be assigned two classmates' repositories to review. Provide your feedback through **pull requests**:
-
-1. Clone your assigned classmate's repository to your machine
-2. Read through their notebooks, scripts, and documentation
-3. Try running the code yourself
-4. Create a pull request with inline comments on their code/analysis
-5. In the PR description, provide overall feedback addressing:
-   - What worked well conceptually and technically?
-   - What could be clearer in the documentation or analysis?
-   - Specific suggestions for deeper analysis or improvements
-   - Overall strengths of the project
-
-Be constructive and specific. Good peer reviews identify both strengths and areas for growth.
-
-You are *not* grading each other's pieces, just providing feedback.
-
-## Timeline
-
-- **Friday, Feb 20**: Portfolio piece due (push your final version to this repo)
-- **Friday, Feb 27**: Peer reviews due (submit PRs with feedback to your assigned classmates' repos)
-
-## Questions?
-
-We can discuss more in class, in office hours, in discussion, and you can ask on Piazza.
+- Python 3.10+
+- pandas
+- numpy
+- gensim
+- scikit-learn
+- scipy
+- matplotlib
